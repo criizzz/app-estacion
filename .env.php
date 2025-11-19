@@ -47,9 +47,9 @@
 
 	/*Acceso a base de datos*/
 	define("DB_HOST","localhost");
-	define("DB_USER","huertaenred");
-	define("DB_PASS","teamordido");
-	define("DB_NAME","huertaenred");
+	define("DB_USER","9900");
+	define("DB_PASS","perro.avellano.silla");
+	define("DB_NAME","9900");
 
 
 	/*Acceso a correo electronico*/

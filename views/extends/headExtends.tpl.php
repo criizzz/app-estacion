@@ -68,6 +68,9 @@
             </a>
             <div class="header-actions">
                 <button id="back-to-stations" onclick="showStationSelection()" style="display: none; margin-right: 10px; padding: 8px 16px; border: none; border-radius: 8px; background: var(--fondo-boton); color: var(--texto-invertido); cursor: pointer;">← Cambiar Estación</button>
+                <?php if (isset($_SESSION['user_id'])): ?>
+                <a href="?slug=logout" style="margin-right: 10px; padding: 8px 16px; border: none; border-radius: 8px; background: var(--fondo-boton); color: var(--texto-invertido); text-decoration: none;">Cerrar Sesión</a>
+                <?php endif; ?>
                 <button class="theme-toggle" onclick="toggleTheme()">🌙</button>
             </div>
         </div>

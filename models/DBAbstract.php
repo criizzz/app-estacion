@@ -14,18 +14,29 @@
 	class DBAbstract
 	{
 
-		private $db;
+		protected $db;
 		
 		/*Cuando se crea el objeto se genera la conexion a la base de datos*/
 		function __construct()
 		{
 			$this->db = new mysqli(DB_HOST, DB_USER, DB_PASS, DB_NAME);
+			
+			if ($this->db->connect_error) {
+				die("Connection failed: " . $this->db->connect_error);
+			}
 		}
 
 		/*Por ahora solo sirve para hacer select*/
 		
 		public function query($ssql){
-			return $this->db->query($ssql)->fetch_all(MYSQLI_ASSOC);
+			$result = $this->db->query($ssql);
+			if ($result === true) {
+				return true;
+			}
+			if ($result) {
+				return $result->fetch_all(MYSQLI_ASSOC);
+			}
+			return [];
 		}
 	}
 

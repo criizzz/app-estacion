@@ -1,31 +1,20 @@
 <?php 
 
+require ".env.php";
+require "models/DBAbstract.php";
+require "librarys/Enano.php";
+session_start();
 
-	/***
-	 * 
-	 * Doxygen
-	 * 
-	 * index.php trabaja como un ROUTER - FIREWALL
-	 * 
-	 * */
+$section = "landing";
 
+if(isset($_GET['slug'])){
+    $section = $_GET['slug'];
+}
 
-	require ".env.php"; /*Variables de entorno*/
-	require "models/DBAbstract.php"; /*Modelo de conexión a la db*/
-	require "librarys/Enano.php"; /*Motor de plantillas*/
+if(!file_exists("controllers/".$section."Controller.php")){
+    $section = "error404";
+}
 
-	$section = "landing"; /*por defecto section es landing*/
+include "controllers/".$section."Controller.php";
 
-	if(isset($_GET['slug'])){ /* en caso de que se especifique una sección*/
-		$section = $_GET['slug'];
-	}
-
-	/* Se especifico una sección pero esta no existe */
-	if(!file_exists("controllers/".$section."Controller.php")){
-		$section = "error404"; /*lo llevamos a la seccion de error*/
-	}
-
-	/*Se carga el controlador*/
-	include "controllers/".$section."Controller.php";
-
- ?>
+?>
