@@ -1,0 +1,178 @@
+/* ====== Variables CSS ====== */
+:root {
+    --fondo-pagina: #f8fafc;
+    --texto-principal: #1e293b;
+    --color-texto: #1e293b;
+    --fondo-header-gradiente-inicio: #3b82f6;
+    --fondo-header-gradiente-fin: #1d4ed8;
+    --texto-invertido: #ffffff;
+    --texto-hover-nav: #60a5fa;
+    --fondo-boton: #3b82f6;
+    --fondo-boton-hover: #2563eb;
+    --fondo-seccion-clara: #f1f5f9;
+    --fondo-tarjeta: #ffffff;
+    --titulo-tarjeta: #1e293b;
+    --fondo-footer: #1e293b;
+    --sombra-suave: rgba(0, 0, 0, 0.1);
+    --sombra-muy-suave: rgba(0, 0, 0, 0.05);
+}
+
+[data-theme="dark"] {
+    --fondo-pagina: #0f172a;
+    --texto-principal: #f1f5f9;
+    --color-texto: #f1f5f9;
+    --fondo-header-gradiente-inicio: #1e40af;
+    --fondo-header-gradiente-fin: #1e3a8a;
+    --texto-invertido: #ffffff;
+    --texto-hover-nav: #60a5fa;
+    --fondo-boton: #2563eb;
+    --fondo-boton-hover: #1d4ed8;
+    --fondo-seccion-clara: #1e293b;
+    --fondo-tarjeta: #1e293b;
+    --titulo-tarjeta: #f1f5f9;
+    --fondo-footer: #0f172a;
+    --sombra-suave: rgba(0, 0, 0, 0.3);
+    --sombra-muy-suave: rgba(0, 0, 0, 0.2);
+}
+
+/* ====== Reset ====== */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', sans-serif;
+    background-color: var(--fondo-pagina);
+    color: var(--texto-principal);
+}
+
+/* ====== Header ====== */
+header {
+    background: linear-gradient(135deg, var(--fondo-header-gradiente-inicio), var(--fondo-header-gradiente-fin));
+    color: var(--texto-invertido);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    margin-bottom: 30px;
+    width: 100%;
+    margin-top: -20px;
+}
+
+header h1 {
+    color: var(--texto-invertido);
+    font-size: 2.5rem;
+    margin-bottom: 0.5rem;
+}
+
+header p {
+    font-size: 1.2rem;
+}
+
+.header-content-wrapper {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px;
+}
+
+.header-actions {
+    display: flex;
+    align-items: center;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+}
+
+.logo-text {
+    font-size: 28px;
+    font-weight: 900;
+    color: white;
+}
+
+.header-content {
+    color: var(--color-texto);
+    flex: 1;
+    margin-left: 40px;
+}
+
+.header-title {
+    font-size: 32px;
+    font-weight: 900;
+    margin-bottom: 5px;
+}
+
+.header-subtitle {
+    font-size: 14px;
+    opacity: 0.8;
+}
+
+/* ====== Navigation ====== */
+nav {
+    background-color: var(--texto-principal);
+    padding: 0.8rem;
+    text-align: center;
+}
+
+nav a {
+    color: var(--texto-invertido);
+    text-decoration: none;
+    margin: 0 1rem;
+    font-weight: bold;
+    transition: color 0.3s;
+}
+
+nav a:hover {
+    color: var(--texto-hover-nav);
+}
+
+/* ====== Buttons ====== */
+.btn {
+    display: inline-block;
+    background-color: var(--fondo-boton);
+    color: var(--texto-invertido);
+    padding: 0.8rem 1.5rem;
+    border-radius: 25px;
+    text-decoration: none;
+    font-weight: bold;
+    transition: background 0.3s;
+    border: none;
+    cursor: pointer;
+}
+
+.btn:hover {
+    background-color: var(--fondo-boton-hover);
+}
+
+/* ====== Footer ====== */
+footer {
+    background-color: var(--fondo-footer);
+    color: var(--texto-invertido);
+    text-align: center;
+    padding: 1rem;
+    font-size: 0.9rem;
+}
+
+/* ====== Responsive ====== */
+@media (max-width: 768px) {
+    .header-content-wrapper {
+        flex-direction: column;
+        gap: 15px;
+        text-align: center;
+    }
+    
+    .header-content {
+        margin-left: 0;
+    }
+    
+    .header-title {
+        font-size: 24px;
+    }
+    
+    .logo-text {
+        font-size: 24px;
+    }
+}
