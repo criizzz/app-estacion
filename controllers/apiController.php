@@ -1,6 +1,9 @@
 <?php
+error_reporting(0);
+ini_set('display_errors', 0);
 
-require_once 'models/DBAbstract.php';
+require_once __DIR__ . '/../models/DBAbstract.php';
+require_once __DIR__ . '/../librarys/MailSender.php';
 
 class ApiController extends DBAbstract {
     
@@ -9,6 +12,10 @@ class ApiController extends DBAbstract {
         
         if (isset($_GET['list-clients-location'])) {
             $this->listClientsLocation();
+        }
+        
+        if (isset($_POST['send']) && $_POST['send'] === 'mail') {
+            $this->sendMail();
         }
     }
     
@@ -37,6 +44,30 @@ class ApiController extends DBAbstract {
         }
         
         echo json_encode($response);
+        exit();
+    }
+    
+    private function sendMail() {
+        header('Content-Type: application/json');
+        
+        $destinatario = $_POST['destinatario'] ?? '';
+        $motivo = $_POST['motivo'] ?? '';
+        $contenido = $_POST['contenido'] ?? '';
+        
+        if (empty($destinatario) || empty($motivo) || empty($contenido)) {
+            echo json_encode(['errno' => 1, 'error' => 'Faltan datos requeridos']);
+            exit();
+        }
+        
+        if (!filter_var($destinatario, FILTER_VALIDATE_EMAIL)) {
+            echo json_encode(['errno' => 1, 'error' => 'Email inválido']);
+            exit();
+        }
+        
+        $mailSender = new MailSender();
+        $result = $mailSender->send($destinatario, $motivo, $contenido);
+        
+        echo json_encode($result);
         exit();
     }
 }

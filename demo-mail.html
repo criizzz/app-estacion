@@ -1,146 +1,137 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Demo Mail - Sentinel</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            max-width: 600px;
-            margin: 50px auto;
-            padding: 20px;
-            background: #f5f5f5;
-        }
-        .container {
-            background: white;
-            padding: 30px;
-            border-radius: 10px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-        }
-        .form-group {
-            margin-bottom: 20px;
-        }
-        label {
-            display: block;
-            margin-bottom: 5px;
-            font-weight: bold;
-        }
-        input, textarea {
-            width: 100%;
-            padding: 10px;
-            border: 1px solid #ddd;
-            border-radius: 5px;
-            font-size: 14px;
-        }
-        textarea {
-            height: 120px;
-            resize: vertical;
-        }
-        button {
-            background: #007bff;
-            color: white;
-            padding: 12px 30px;
-            border: none;
-            border-radius: 5px;
-            cursor: pointer;
-            font-size: 16px;
-        }
-        button:hover {
-            background: #0056b3;
-        }
-        .alert {
-            padding: 15px;
-            margin: 20px 0;
-            border-radius: 5px;
-            display: none;
-        }
-        .alert-success {
-            background: #d4edda;
-            color: #155724;
-            border: 1px solid #c3e6cb;
-        }
-        .alert-error {
-            background: #f8d7da;
-            color: #721c24;
-            border: 1px solid #f5c6cb;
-        }
-    </style>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Demo-send</title>
+
+	<style>
+		body {
+			font-family: Arial, sans-serif;
+			max-width: 600px;
+			margin: 50px auto;
+			padding: 20px;
+			background: #f5f5f5;
+		}
+		#container {
+			background: white;
+			padding: 30px;
+			border-radius: 10px;
+			box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+		}
+		.frm-container {
+			width: 100%;
+		}
+		.frm-title {
+			font-size: 24px;
+			font-weight: bold;
+			margin-bottom: 20px;
+			text-align: center;
+		}
+		.frm-data label {
+			display: block;
+			margin-bottom: 5px;
+			font-weight: bold;
+		}
+		.frm-data input, .frm-data textarea {
+			width: 100%;
+			padding: 10px;
+			margin-bottom: 15px;
+			border: 1px solid #ddd;
+			border-radius: 5px;
+			font-size: 14px;
+			box-sizing: border-box;
+		}
+		.frm-data textarea {
+			height: 120px;
+			resize: vertical;
+		}
+		.frm-controls {
+			text-align: center;
+			margin-top: 20px;
+		}
+		.frm-controls input[type="submit"] {
+			background: #007bff;
+			color: white;
+			padding: 12px 30px;
+			border: none;
+			border-radius: 5px;
+			cursor: pointer;
+			font-size: 16px;
+		}
+		.frm-controls input[type="submit"]:hover {
+			background: #0056b3;
+		}
+	</style>
+
 </head>
 <body>
-    <div class="container">
-        <h1>Demo de Correo - Sentinel</h1>
-        <p>Prueba el sistema de envío de correos de Sentinel</p>
-        
-        <div id="alert" class="alert"></div>
-        
-        <form id="mailForm">
-            <div class="form-group">
-                <label for="destinatario">Destinatario:</label>
-                <input type="email" id="destinatario" name="destinatario" required>
-            </div>
-            
-            <div class="form-group">
-                <label for="motivo">Asunto:</label>
-                <input type="text" id="motivo" name="motivo" required>
-            </div>
-            
-            <div class="form-group">
-                <label for="contenido">Mensaje:</label>
-                <textarea id="contenido" name="contenido" required></textarea>
-            </div>
-            
-            <button type="submit">Enviar Correo</button>
-        </form>
-    </div>
 
-    <script>
-        document.getElementById('mailForm').addEventListener('submit', async function(e) {
-            e.preventDefault();
-            
-            const destinatario = document.getElementById('destinatario').value;
-            const motivo = document.getElementById('motivo').value;
-            const contenido = document.getElementById('contenido').value;
-            
-            const button = document.querySelector('button');
-            const alert = document.getElementById('alert');
-            
-            button.textContent = 'Enviando...';
-            button.disabled = true;
-            
-            try {
-                const formData = new FormData();
-                formData.append('destinatario', destinatario);
-                formData.append('motivo', motivo);
-                formData.append('contenido', contenido);
-                formData.append('send', 'mail');
-                
-                const response = await fetch('api/sendmail.php', {
-                    method: 'POST',
-                    body: formData
-                });
-                
-                const result = await response.json();
-                
-                alert.style.display = 'block';
-                if (result.errno === 0) {
-                    alert.className = 'alert alert-success';
-                    alert.textContent = '✓ ' + result.error;
-                    document.getElementById('mailForm').reset();
-                } else {
-                    alert.className = 'alert alert-error';
-                    alert.textContent = '✗ ' + result.error;
-                }
-                
-            } catch (error) {
-                alert.style.display = 'block';
-                alert.className = 'alert alert-error';
-                alert.textContent = '✗ Error de conexión: ' + error.message;
-            }
-            
-            button.textContent = 'Enviar Correo';
-            button.disabled = false;
-        });
-    </script>
+	<div id="container">
+		<form action="">
+
+			<div class="frm-container">
+
+				<div class="frm-title">
+					MP-Mailer
+				</div>
+
+				<div class="frm-data">
+					<label for="destinatario">Destinatario</label>
+					<input type="email" name="destinatario" id="txtDestinatario" required>
+
+					<label for="motivo">Motivo</label>
+					<input type="text" name="motivo" id="txtMotivo" required>
+
+					<label for="contenido">Contenido</label>
+					<textarea name="contenido" id="txtContenido" required></textarea>
+				</div>
+
+				<div class="frm-controls">
+					<input type="submit" name="enviar" id="btnSubmit" value="Enviar Mail">
+				</div>
+
+			</div>
+		</form>
+	</div>
+
+	<script>
+		document.addEventListener("DOMContentLoaded", () => {
+
+			document.querySelector("#btnSubmit").addEventListener("click", element => {
+
+				element.preventDefault()
+
+				let destinatario = document.querySelector("#txtDestinatario").value
+				let motivo = document.querySelector("#txtMotivo").value
+				let contenido = document.querySelector("#txtContenido").value
+
+				sendMail(destinatario, motivo, contenido).then( resultado => {
+					console.log(resultado)
+				})
+			})
+
+		})
+
+
+		// Función asíncrona para el envio de email
+		async function sendMail(destinatario, motivo, contenido){
+
+			let form = new FormData()
+
+			form.append("destinatario", destinatario)
+			form.append("motivo", motivo)
+			form.append("contenido", contenido)
+			form.append("send", "mail")
+
+			options = {method: 'POST',
+						body: form}
+
+			const response = await fetch("sendmail.php", options)
+			const data = await response.json()
+
+			return data
+		}
+	</script>	
 </body>
 </html>

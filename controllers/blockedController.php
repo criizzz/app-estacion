@@ -1,55 +1,62 @@
 <?php
 
 require_once 'BaseController.php';
-require_once 'models/Auth.php';
-require_once 'librarys/Mailer.php';
+require_once dirname(__DIR__) . '/models/Usuarios.php';
 
-class BlockedController extends BaseController {
-    
-    private $auth;
-    private $mailer;
+class blockedController extends BaseController {
     
     public function __construct() {
-        $this->auth = new Auth();
-        $this->mailer = new Mailer();
-        parent::__construct("blocked");
+        parent::__construct("blockedView");
     }
     
     public function index() {
-        $message = '';
         $token = $_GET['token'] ?? '';
         
         if (empty($token)) {
-            $message = "Token no válido";
+            $this->setViewData([
+                "TITULO" => "Bloqueo de Cuenta - " . APP_NAME,
+                "MENSAJE" => "Token no proporcionado",
+                "ERRNO" => "400"
+            ]);
         } else {
-            $user = $this->auth->getUserByToken($token);
+            $usuarios = new Usuarios();
+            $result = $usuarios->blockUser($token);
             
-            if (!$user) {
-                $message = "El token no corresponde a un usuario";
-            } else {
-                $result = $this->auth->blockUser($token);
-                
-                if ($result['success']) {
-                    // Send account blocked email
-                    $this->mailer->sendAccountBlocked($user['email'], $result['token_action']);
-                    $message = "Usuario bloqueado, revise su correo electrónico";
-                } else {
-                    $message = "Error al bloquear la cuenta";
-                }
-            }
+            $this->setViewData([
+                "TITULO" => "Bloqueo de Cuenta - " . APP_NAME,
+                "MENSAJE" => $result['error'],
+                "ERRNO" => $result['errno']
+            ]);
         }
         
-        $this->setViewData([
-            "APP_SECTION" => "Cuenta Bloqueada",
-            "MESSAGE" => $message
-        ]);
-        
-        $this->loadCSS(['login']);
+        $this->loadCSS(['base', 'login']);
         $this->render();
     }
 }
 
-$blockedController = new BlockedController();
-$blockedController->index();
+// Mantener compatibilidad con el código existente
+$token = $_GET['token'] ?? '';
+$error = "";
+$errno = "";
+
+if (empty($token)) {
+    $error = "Token no proporcionado";
+    $errno = "400";
+} else {
+    $usuario = new Usuarios();
+    $result = $usuario->blockUser($token);
+    
+    // Destruir sesión si está activa
+    if (isset($_SESSION['user'])) {
+        session_destroy();
+    }
+    
+    $error = $result['error'];
+    $errno = $result['errno'];
+}
+
+$tpl = new Enano("blocked");
+$tpl->assignVar(["APP_SECTION" => "Cuenta Bloqueada", "ERRNO" => $errno, "ERROR" => $error, "CSS_FILES" => '<link rel="stylesheet" href="./static/css/login.css">']);
+$tpl->printToScreen();
 
 ?>

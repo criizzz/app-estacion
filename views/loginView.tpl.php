@@ -8,8 +8,14 @@
                 <p>Accede a tu panel meteorológico</p>
             </div>
 
-            <div class="alert alert-success" style="display: none;" id="success-alert"></div>
-            <div class="alert alert-error" style="display: none;" id="error-alert"></div>
+            <?php if($errno != ""): ?>
+                <div style="background-color: <?php echo ($errno == 202) ? '#d4edda' : '#ffebee'; ?>; color: <?php echo ($errno == 202) ? '#155724' : '#c62828'; ?>; padding: 10px; border-radius: 5px; margin-bottom: 15px; border: 1px solid <?php echo ($errno == 202) ? '#c3e6cb' : '#ef5350'; ?>;">
+                    {{ ERROR }}
+                    <?php if ($errno == 400 && strpos($error, 'validado') !== false): ?>
+                        <br><br><strong>Nota:</strong> Si no recibió el correo de verificación, revise su carpeta de spam o <a href="?slug=register">regístrese nuevamente</a>.
+                    <?php endif; ?>
+                </div>
+            <?php endif; ?>
 
 
 

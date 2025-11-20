@@ -38,8 +38,8 @@
                 </div>
 
                 <div class="form-group">
-                    <label for="txt_confirm_password">Repetir Contraseña</label>
-                    <input type="password" name="txt_confirm_password" id="txt_confirm_password" required>
+                    <label for="txt_password2">Repetir Contraseña</label>
+                    <input type="password" name="txt_password2" id="txt_password2" required>
                 </div>
 
                 <button type="submit" name="btn_reset" class="btn login-button">Restablecer Contraseña</button>

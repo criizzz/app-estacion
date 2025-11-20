@@ -1,62 +1,76 @@
 <?php
 
 require_once 'BaseController.php';
-require_once 'models/Auth.php';
-require_once 'librarys/Mailer.php';
+require_once dirname(__DIR__) . '/models/Usuarios.php';
 
-class ValidateController extends BaseController {
-    
-    private $auth;
-    private $mailer;
+class validateController extends BaseController {
     
     public function __construct() {
-        session_start();
-        $this->auth = new Auth();
-        $this->mailer = new Mailer();
-        
-        // Redirect if already logged in
-        if ($this->auth->isLoggedIn()) {
-            header("Location: ?slug=panel");
-            exit();
-        }
-        
-        parent::__construct("validate");
+        parent::__construct("validateView");
     }
     
     public function index() {
-        $message = '';
-        $tokenAction = $_GET['token_action'] ?? '';
+        // Verificar si ya está logueado
+        if (isset($_SESSION['user'])) {
+            header('Location: ?slug=panel');
+            exit;
+        }
         
-        if (empty($tokenAction)) {
-            $message = "Token de activación no válido";
+        $token_action = html_entity_decode($_GET['token_action'] ?? '');
+        
+        if (empty($token_action)) {
+            $this->setViewData([
+                "TITULO" => "Validación - " . APP_NAME,
+                "MENSAJE" => "Token no proporcionado",
+                "ERRNO" => "400"
+            ]);
         } else {
-            $user = $this->auth->getUserByTokenAction($tokenAction);
+            $usuarios = new Usuarios();
+            $result = $usuarios->validateUser($token_action);
             
-            if (!$user || $user['activo'] == 1) {
-                $message = "El token no corresponde a un usuario";
-            } else {
-                if ($this->auth->activateUser($tokenAction)) {
-                    // Send activation confirmation email
-                    $this->mailer->sendAccountActivated($user['email']);
-                    header("Location: ?slug=login&activated=1");
-                    exit();
-                } else {
-                    $message = "Error al activar la cuenta";
-                }
+            $this->setViewData([
+                "TITULO" => "Validación - " . APP_NAME,
+                "MENSAJE" => $result['error'],
+                "ERRNO" => $result['errno']
+            ]);
+            
+            if ($result['errno'] === 202) {
+                // Redirigir a login después de 3 segundos
+                header("refresh:3;url=?slug=login");
             }
         }
         
-        $this->setViewData([
-            "APP_SECTION" => "Validación",
-            "MESSAGE" => $message
-        ]);
-        
-        $this->loadCSS(['login']);
+        $this->loadCSS(['base', 'login']);
         $this->render();
     }
 }
 
-$validateController = new ValidateController();
-$validateController->index();
+// Mantener compatibilidad con el código existente
+if (isset($_SESSION['user'])) {
+    header("Location: ?slug=panel");    
+    exit;
+}
+
+$token_action = html_entity_decode($_GET['token_action'] ?? '');
+$error = "";
+$errno = "";
+
+if (empty($token_action)) {
+    $error = "Token no proporcionado";
+    $errno = "400";
+} else {
+    $usuario = new Usuarios();
+    $result = $usuario->validateUser($token_action);
+    $error = $result['error'];
+    $errno = $result['errno'];
+    
+    if ($result['errno'] === 202) {
+        header("refresh:3;url=?slug=login");
+    }
+}
+
+$tpl = new Enano("validate");
+$tpl->assignVar(["APP_SECTION" => "Validación", "ERRNO" => $errno, "ERROR" => $error, "CSS_FILES" => '<link rel="stylesheet" href="./static/css/login.css">']);
+$tpl->printToScreen();
 
 ?>

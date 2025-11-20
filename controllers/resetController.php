@@ -1,87 +1,49 @@
 <?php
 
-require_once 'BaseController.php';
-require_once 'models/Auth.php';
-require_once 'librarys/Mailer.php';
+	//Verifico si esta logueado el usuario, pero permito acceso si hay token válido
+	if (isset($_SESSION['user']) && !isset($_GET['token'])) {
+		header("Location: ?slug=panel");	
+	}
 
-class ResetController extends BaseController {
-    
-    private $auth;
-    private $mailer;
-    
-    public function __construct() {
-        session_start();
-        $this->auth = new Auth();
-        $this->mailer = new Mailer();
-        
-        // Redirect if already logged in
-        if ($this->auth->isLoggedIn()) {
-            header("Location: ?slug=panel");
-            exit();
-        }
-        
-        parent::__construct("reset");
-    }
-    
-    public function index() {
-        $error = '';
-        $success = '';
-        $tokenAction = $_GET['token_action'] ?? '';
-        $validToken = false;
-        
-        if (empty($tokenAction)) {
-            $error = "Token de restablecimiento no válido";
-        } else {
-            $user = $this->auth->getUserByTokenAction($tokenAction);
-            
-            if (!$user) {
-                $error = "El token no corresponde a un usuario";
-            } else {
-                $validToken = true;
-                
-                if (isset($_POST["btn_reset"])) {
-                    $password = $_POST["txt_password"] ?? '';
-                    $confirmPassword = $_POST["txt_confirm_password"] ?? '';
-                    
-                    if (empty($password) || empty($confirmPassword)) {
-                        $error = "Todos los campos son requeridos";
-                    } elseif ($password !== $confirmPassword) {
-                        $error = "Las contraseñas no coinciden";
-                    } else {
-                        if ($this->auth->resetPassword($tokenAction, $password)) {
-                            // Send password reset confirmation email
-                            $clientInfo = $this->auth->getClientInfo();
-                            $this->mailer->sendPasswordReset(
-                                $user['email'],
-                                $clientInfo['ip'],
-                                $clientInfo['user_agent'],
-                                $user['token']
-                            );
-                            
-                            header("Location: ?slug=login&reset=1");
-                            exit();
-                        } else {
-                            $error = "Error al restablecer la contraseña";
-                        }
-                    }
-                }
-            }
-        }
-        
-        $this->setViewData([
-            "APP_SECTION" => "Restablecer Contraseña",
-            "ERROR_MESSAGE" => $error,
-            "SUCCESS_MESSAGE" => $success,
-            "VALID_TOKEN" => $validToken,
-            "TOKEN_ACTION" => $tokenAction
-        ]);
-        
-        $this->loadCSS(['login']);
-        $this->render();
-    }
-}
+	require_once 'models/Usuarios.php';
 
-$resetController = new ResetController();
-$resetController->index();
+	$error = "";
+	$errno = "";
+	$token_valid = false;
+	$show_form = false;
+
+	$usuario = new Usuarios();
+
+	$error_message = "";
+	$form_content = "";
+
+	// Verificar token
+	if(isset($_GET["token"])){
+		$token_result = $usuario->validateResetToken($_GET["token"]);
+		if($token_result["errno"] == 202){
+			$token_valid = true;
+			$form_content = '<form action="" method="POST"><input type="password" name="txt_password" placeholder="Nueva contraseña" required><input type="password" name="txt_password2" placeholder="Repetir contraseña" required><button type="submit" name="btn_reset">Restablecer Contraseña</button></form>';
+		} else {
+			$error_message = '<div class="error-message">'.$token_result["error"].'</div>';
+		}
+	} else {
+		$error_message = '<div class="error-message">Token no proporcionado</div>';
+	}
+
+	// Procesar formulario
+	if(isset($_POST["btn_reset"]) && $token_valid){
+		$result = $usuario->resetPassword($_GET["token"], $_POST); 
+		if($result["errno"] == 202){
+			session_destroy();
+			header("Location: ?slug=login");
+			exit();
+		}
+		$error_message = '<div class="error-message">'.$result["error"].'</div>';
+		$form_content = '<form action="" method="POST"><input type="password" name="txt_password" placeholder="Nueva contraseña" required><input type="password" name="txt_password2" placeholder="Repetir contraseña" required><button type="submit" name="btn_reset">Restablecer Contraseña</button></form>';
+	}
+
+	$tpl = new Enano("resetView");
+	$tpl->assignVar(["APP_SECTION" => "Reset", "ERROR_MESSAGE" => $error_message, "FORM_CONTENT" => $form_content]);
+	$tpl->printToScreen();
 
 ?>

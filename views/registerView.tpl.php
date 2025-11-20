@@ -8,12 +8,11 @@
                 <p>Crea tu cuenta en Sentinel</p>
             </div>
 
-            <div class="alert alert-success" style="display: none;" id="success-alert"></div>
-            <div class="alert alert-error" style="display: none;" id="error-alert"></div>
-
-
-
-            <?php if (empty($SUCCESS_MESSAGE)): ?>
+            <?php if($errno != ""): ?>
+                <div style="background-color: <?php echo ($errno == 202) ? '#d4edda' : '#ffebee'; ?>; color: <?php echo ($errno == 202) ? '#155724' : '#c62828'; ?>; padding: 10px; border-radius: 5px; margin-bottom: 15px; border: 1px solid <?php echo ($errno == 202) ? '#c3e6cb' : '#ef5350'; ?>;">
+                    {{ ERROR }}
+                </div>
+            <?php endif; ?>
 
             <form action="?slug=register" method="POST" class="login-form">
                 <div class="form-group">
@@ -33,8 +32,6 @@
 
                 <button type="submit" name="btn_register" class="btn login-button">Registrarse</button>
             </form>
-
-            <?php endif; ?>
 
             <div class="login-links">
                 <p>¿Ya tienes una cuenta? <a href="?slug=login">Iniciar sesión</a></p>

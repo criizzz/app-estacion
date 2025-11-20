@@ -1,71 +1,79 @@
 <?php
 
 require_once 'BaseController.php';
-require_once 'models/Auth.php';
-require_once 'librarys/Mailer.php';
+require_once dirname(__DIR__) . '/models/Usuarios.php';
 
-class RecoveryController extends BaseController {
-    
-    private $auth;
-    private $mailer;
+class recoveryController extends BaseController {
     
     public function __construct() {
-        session_start();
-        $this->auth = new Auth();
-        $this->mailer = new Mailer();
-        
-        // Redirect if already logged in
-        if ($this->auth->isLoggedIn()) {
-            header("Location: ?slug=panel");
-            exit();
-        }
-        
-        parent::__construct("recovery");
+        parent::__construct("recoveryView");
     }
     
     public function index() {
-        $error = '';
-        $success = '';
+        // Verificar si ya está logueado
+        if (isset($_SESSION['user'])) {
+            header('Location: ?slug=panel');
+            exit;
+        }
         
-        if (isset($_POST["btn_recovery"])) {
-            $email = $_POST["txt_email"] ?? '';
-            
-            if (empty($email)) {
-                $error = "El email es requerido";
-            } else {
-                $user = $this->auth->getUserByEmail($email);
-                
-                if (!$user) {
-                    header("Location: ?slug=recovery&error=" . urlencode("El email no se encuentra registrado"));
-                    exit();
-                } else {
-                    $result = $this->auth->initiateRecovery($email);
-                    
-                    if ($result['success']) {
-                        // Send recovery email
-                        $this->mailer->sendPasswordRecovery($email, $result['token_action']);
-                        header("Location: ?slug=recovery&success=" . urlencode("Se ha enviado un correo con instrucciones para restablecer tu contraseña."));
-                        exit();
-                    } else {
-                        header("Location: ?slug=recovery&error=" . urlencode("Error al procesar la solicitud. Intenta nuevamente."));
-                        exit();
-                    }
-                }
-            }
+        $mensaje = "";
+        $errno = "";
+        
+        if (isset($_GET['error'])) {
+            $mensaje = $_GET['error'];
+            $errno = "400";
+        } elseif (isset($_GET['success'])) {
+            $mensaje = $_GET['success'];
+            $errno = "202";
         }
         
         $this->setViewData([
-            "APP_SECTION" => "Recuperar Contraseña",
-            "ERROR_MESSAGE" => $error,
-            "SUCCESS_MESSAGE" => $success
+            "TITULO" => "Recuperar Contraseña - " . APP_NAME,
+            "MENSAJE" => $mensaje,
+            "ERRNO" => $errno
         ]);
         
-        $this->loadCSS(['login']);
+        $this->loadCSS(['base', 'login']);
         $this->render();
+    }
+    
+    public function recovery() {
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            header('Location: ?slug=recovery');
+            exit;
+        }
+        
+        $usuarios = new Usuarios();
+        $result = $usuarios->initiateRecovery($_POST['txt_email'] ?? '');
+        
+        if ($result['errno'] === 202) {
+            header('Location: ?slug=recovery&success=' . urlencode($result['error']));
+        } else {
+            header('Location: ?slug=recovery&error=' . urlencode($result['error']));
+        }
+        exit;
     }
 }
 
-$recoveryController = new RecoveryController();
-$recoveryController->index();
+// Mantener compatibilidad con el código existente
+if (isset($_SESSION['user'])) {
+    header("Location: ?slug=panel");    
+    exit;
+}
+
+$error = "";
+$errno = "";
+
+$usuario = new Usuarios();
+
+if(isset($_POST["btn_recovery"])){
+    $result = $usuario->initiateRecovery($_POST['txt_email'] ?? ''); 
+    $error = $result["error"];
+    $errno = $result["errno"];
+}
+
+$tpl = new Enano("recovery");
+$tpl->assignVar(["APP_SECTION" => "Recuperar Contraseña", "ERRNO" => $errno, "ERROR" => $error, "CSS_FILES" => '<link rel="stylesheet" href="./static/css/login.css">']);
+$tpl->printToScreen();
 
 ?>

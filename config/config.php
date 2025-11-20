@@ -10,7 +10,7 @@ if (!defined('APP_NAME')) define('APP_NAME', $_ENV['APP_NAME'] ?? 'Sentinel');
 if (!defined('APP_DESCRIPTION')) define('APP_DESCRIPTION', $_ENV['APP_DESCRIPTION'] ?? 'Sistema de Monitoreo Meteorológico');
 if (!defined('APP_AUTHOR')) define('APP_AUTHOR', $_ENV['APP_AUTHOR'] ?? 'Sentinel Team');
 if (!defined('APP_VERSION')) define('APP_VERSION', '1.0.0');
-if (!defined('APP_URL')) define('APP_URL', $_ENV['APP_URL'] ?? '');
+if (!defined('APP_URL')) define('APP_URL', $_ENV['APP_URL'] ?? 'https://mattprofe.com.ar/alumno/9900/Sentinel/');
 
 // Configuración de rutas
 define('BASE_PATH', dirname(__DIR__));
